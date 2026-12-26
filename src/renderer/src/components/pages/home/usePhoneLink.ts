@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 export type PhoneLink = {
   state: 'off' | 'searching' | 'connected'
   host: string
-  reason: 'refused' | 'unreachable' | null
+  reason: 'refused' | 'unreachable' | 'stalled' | 'noUsb' | 'usbAuth' | 'usbBusy' | null
 }
 
 const OFF: PhoneLink = { state: 'off', host: '', reason: null }

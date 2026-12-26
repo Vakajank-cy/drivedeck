@@ -1,6 +1,7 @@
 import type { Config } from '@shared/types'
 
-export const DEBUG = process.env.DEBUG === '1'
+// On by default in the app so a copied report shows where a connection stops
+export const DEBUG = process.env.DEBUG ? process.env.DEBUG === '1' : !process.env.VITEST
 export const TRACE = process.env.TRACE === '1'
 
 export const MIN_WIDTH = 300

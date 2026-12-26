@@ -13,12 +13,33 @@ export const PHONE_SERVER_PORT = 5277
 
 const DIAL_TIMEOUT_MS = 4_000
 const REDIAL_MS = 3_000
+const STALL_MS = 8_000
+const OFFER_TTL_MS = 10_000
 const SCAN_TIMEOUT_MS = 900
 const SCAN_CONCURRENCY = 64
 
 export type PhoneLinkState = 'off' | 'searching' | 'connected'
-// refused = phone answers but its server is off; unreachable = wrong address, asleep or other network
-export type PhoneLinkReason = 'refused' | 'unreachable' | null
+// refused = phone answers but its server is off; unreachable = wrong address, asleep or other
+// network; stalled = the server takes the connection but Android Auto never starts
+export type PhoneLinkReason =
+  | 'refused'
+  | 'unreachable'
+  | 'stalled'
+  | 'noUsb'
+  | 'usbAuth'
+  | 'usbBusy'
+  | null
+/** Used in place of an address when the phone is on the cable. */
+export const USB_HOST = 'usb'
+export type UsbDialer = (onApproval: () => void) => Promise<net.Socket>
+
+const REASONS: Record<string, PhoneLinkReason> = {
+  ECONNREFUSED: 'refused',
+  ENODEV: 'noUsb',
+  EACCES: 'usbAuth',
+  EBUSY: 'usbBusy'
+}
+
 export type PhoneLinkSnapshot = {
   state: PhoneLinkState
   host: string
@@ -75,19 +96,23 @@ export function localScanHosts(ifaces = os.networkInterfaces()): string[] {
   return [...hosts].filter((h) => !own.has(h))
 }
 
+/**
+ * Returns the open socket, not just the address. The phone's server can stop answering after a
+ * client disconnects, so the connection that found the phone has to be the one that is used.
+ */
 export async function findPhone(
   hosts = localScanHosts(),
   port = PHONE_SERVER_PORT
-): Promise<string | null> {
-  let found: string | null = null
+): Promise<{ host: string; socket: net.Socket } | null> {
+  let found: { host: string; socket: net.Socket } | null = null
   let next = 0
   const worker = async (): Promise<void> => {
     while (!found && next < hosts.length) {
       const host = hosts[next++]!
       try {
-        const sock = await dial(host, port, SCAN_TIMEOUT_MS)
-        sock.destroy()
-        found ??= host
+        const socket = await dial(host, port, SCAN_TIMEOUT_MS)
+        if (found) socket.destroy()
+        else found = { host, socket }
       } catch {
         // nobody there
       }
@@ -107,8 +132,14 @@ export class PhoneNetLink extends EventEmitter {
   private taken = false
   private timer: NodeJS.Timeout | null = null
   private generation = 0
+  private running = false
+  private stallTimer: NodeJS.Timeout | null = null
+  private offered: { host: string; socket: net.Socket; timer: NodeJS.Timeout } | null = null
 
-  constructor(private readonly port = PHONE_SERVER_PORT) {
+  constructor(
+    private readonly port = PHONE_SERVER_PORT,
+    private readonly dialUsb?: UsbDialer
+  ) {
     super()
   }
 
@@ -121,14 +152,58 @@ export class PhoneNetLink extends EventEmitter {
     return { state, host: this.host, reason: this.reason }
   }
 
+  /** Keeps a socket from findPhone() until setTarget() asks for the same address. */
+  offer(host: string, socket: net.Socket): void {
+    this.dropOffer()
+    socket.on('error', () => {})
+    const timer = setTimeout(() => this.dropOffer(), OFFER_TTL_MS)
+    this.offered = { host, socket, timer }
+  }
+
+  private dropOffer(): void {
+    if (!this.offered) return
+    clearTimeout(this.offered.timer)
+    this.offered.socket.destroy()
+    this.offered = null
+  }
+
+  private claimOffer(): net.Socket | null {
+    const o = this.offered
+    if (!o || o.host !== this.host || o.socket.destroyed) return null
+    clearTimeout(o.timer)
+    this.offered = null
+    return o.socket
+  }
+
+  /** Android Auto is up, so the connection is proven good. */
+  markRunning(): void {
+    if (!this.socket) return
+    this.running = true
+    this.clearStall()
+    this.setReason(null)
+  }
+
+  private setReason(reason: PhoneLinkReason): void {
+    if (reason === this.reason) return
+    this.reason = reason
+    this.emit('change')
+  }
+
+  private clearStall(): void {
+    if (this.stallTimer) clearTimeout(this.stallTimer)
+    this.stallTimer = null
+  }
+
   /** Empty string switches the link off. */
   setTarget(host: string): void {
-    const next = isLocalPhoneAddress(host) ? host : ''
+    const next = isLocalPhoneAddress(host) || host === USB_HOST ? host : ''
     if (next === this.host) return
     this.generation++
     this.host = next
     this.reason = null
     this.clearTimer()
+    this.clearStall()
+    this.running = false
     const old = this.socket
     this.socket = null
     this.taken = false
@@ -137,7 +212,13 @@ export class PhoneNetLink extends EventEmitter {
       this.emit('lost')
     }
     this.emit('change')
-    if (next) void this.tryDial()
+    if (!next) {
+      this.dropOffer()
+      return
+    }
+    const found = this.claimOffer()
+    if (found) this.use(found)
+    else void this.tryDial()
   }
 
   /** Hands the live socket to the session. Each socket can be taken once. */
@@ -158,36 +239,49 @@ export class PhoneNetLink extends EventEmitter {
     this.timer = setTimeout(() => void this.tryDial(), REDIAL_MS)
   }
 
+  private use(sock: net.Socket): void {
+    console.log(`[PhoneNetLink] connected to ${this.host}:${this.port}`)
+    this.socket = sock
+    this.taken = false
+    this.running = false
+    // A stalled phone keeps its hint until a session really starts
+    if (this.reason !== 'stalled') this.reason = null
+    this.clearStall()
+    this.stallTimer = setTimeout(() => this.setReason('stalled'), STALL_MS)
+    sock.on('error', (e) => console.log(`[PhoneNetLink] socket error: ${e.message}`))
+    sock.once('close', () => {
+      if (this.socket !== sock) return
+      console.log(`[PhoneNetLink] closed, Android Auto was ${this.running ? '' : 'not '}running`)
+      if (!this.running) this.reason = 'stalled'
+      this.clearStall()
+      this.running = false
+      this.socket = null
+      this.taken = false
+      this.emit('lost')
+      this.emit('change')
+      this.schedule()
+    })
+    this.emit('change')
+    this.emit('ready')
+  }
+
   private async tryDial(): Promise<void> {
     const gen = this.generation
     try {
-      const sock = await dial(this.host, this.port, DIAL_TIMEOUT_MS)
+      const sock =
+        this.host === USB_HOST && this.dialUsb
+          ? await this.dialUsb(() => {
+              if (gen === this.generation) this.setReason('usbAuth')
+            })
+          : await dial(this.host, this.port, DIAL_TIMEOUT_MS)
       if (gen !== this.generation) {
         sock.destroy()
         return
       }
-      this.socket = sock
-      this.taken = false
-      this.reason = null
-      sock.on('error', () => {})
-      sock.once('close', () => {
-        if (this.socket !== sock) return
-        this.socket = null
-        this.taken = false
-        this.emit('lost')
-        this.emit('change')
-        this.schedule()
-      })
-      this.emit('change')
-      this.emit('ready')
+      this.use(sock)
     } catch (e) {
       if (gen !== this.generation) return
-      const reason =
-        (e as NodeJS.ErrnoException).code === 'ECONNREFUSED' ? 'refused' : 'unreachable'
-      if (reason !== this.reason) {
-        this.reason = reason
-        this.emit('change')
-      }
+      this.setReason(REASONS[(e as NodeJS.ErrnoException).code ?? ''] ?? 'unreachable')
       this.schedule()
     }
   }

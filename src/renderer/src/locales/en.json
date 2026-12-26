@@ -237,7 +237,7 @@
     "title": "Connect your phone",
     "subtitle": "This computer will act as a car screen.",
     "android": "Android phone",
-    "androidVia": "Android Auto over Wi-Fi, no adapter",
+    "androidVia": "Android Auto, no adapter",
     "step1": "Put the phone and this computer on the same Wi-Fi.",
     "step2": "On the phone: Settings, then Android Auto. Tap the version number 10 times.",
     "step3": "In the ⋮ menu, choose \"Start head unit server\".",
@@ -260,6 +260,21 @@
     "adapterOn": "Adapter connected",
     "adapterNext": "On the iPhone, open Settings, then Bluetooth, and choose \"{{name}}\".",
     "adapterHint": "If the adapter is plugged in but not seen, install the WinUSB driver for it with Zadig.",
-    "close": "Close DriveDeck"
+    "close": "Close DriveDeck",
+    "stStalled": "The phone took the connection, but Android Auto did not start. Unlock the phone and accept any prompts. If that does not help, choose \"Stop head unit server\" in the ⋮ menu, then \"Start head unit server\" again.",
+    "report": "Copy connection report",
+    "reportCopied": "Report copied",
+    "viaUsb": "USB cable",
+    "viaWifi": "Wi-Fi",
+    "usb1": "On the phone: Settings, then About phone. Tap the MIUI or HyperOS version 7 times (Samsung: the build number).",
+    "usb2": "In Developer options (Xiaomi: under Additional settings), turn on \"USB debugging\".",
+    "usb3": "Open the Android Auto settings and tap the version number 10 times. In the ⋮ menu, choose \"Start head unit server\".",
+    "usb4": "Plug the phone in, press \"Connect by USB\" here, and allow debugging on the phone.",
+    "connectUsb": "Connect by USB",
+    "usbSearching": "Connecting to the phone by USB…",
+    "usbRefused": "The phone is connected, but its server is off. Do step 3.",
+    "noUsb": "No phone seen on USB. Turn on \"USB debugging\" and use a cable that carries data.",
+    "usbAuth": "Unlock the phone and allow USB debugging. Tick \"Always allow\".",
+    "usbBusy": "Another program is using the phone. Close Android Studio, scrcpy or any other adb program, then plug the cable in again."
   }
 }

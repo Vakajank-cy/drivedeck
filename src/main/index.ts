@@ -1,9 +1,11 @@
 import './app/gpu'
 import { bootstrapCompositor } from '@main/app/compositorBootstrap'
+import { installDiagnosticLog } from '@main/app/diagnosticLog'
 import { installMainProcessErrorHandlers } from '@main/app/errorHandler'
 import { setupAppIdentity } from '@main/app/init'
 import { setupLifecycle } from '@main/app/lifecycle'
 
+installDiagnosticLog()
 installMainProcessErrorHandlers()
 
 import { registerIpc } from '@main/ipc'

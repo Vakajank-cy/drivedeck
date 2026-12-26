@@ -237,7 +237,7 @@
     "title": "Prijunk telefoną",
     "subtitle": "Šis kompiuteris veiks kaip automobilio ekranas.",
     "android": "Android telefonas",
-    "androidVia": "„Android Auto“ per Wi-Fi, be adapterio",
+    "androidVia": "„Android Auto“, be adapterio",
     "step1": "Prijunk telefoną ir kompiuterį prie to paties Wi-Fi.",
     "step2": "Telefone atidaryk Nustatymai, tada „Android Auto“. 10 kartų paliesk versijos numerį.",
     "step3": "Meniu ⋮ pasirink „Start head unit server“.",
@@ -260,6 +260,21 @@
     "adapterOn": "Adapteris prijungtas",
     "adapterNext": "„iPhone“ telefone atidaryk Nustatymai, tada „Bluetooth“, ir pasirink „{{name}}“.",
     "adapterHint": "Jei adapteris įkištas, bet nerandamas, su „Zadig“ įdiek jam WinUSB tvarkyklę.",
-    "close": "Uždaryti DriveDeck"
+    "close": "Uždaryti DriveDeck",
+    "stStalled": "Telefonas priėmė ryšį, bet „Android Auto“ nepasileido. Atrakink telefoną ir patvirtink užklausas. Jei nepadeda, meniu ⋮ pasirink „Stop head unit server“ ir vėl „Start head unit server“.",
+    "report": "Kopijuoti ryšio ataskaitą",
+    "reportCopied": "Ataskaita nukopijuota",
+    "viaUsb": "USB laidu",
+    "viaWifi": "Per Wi-Fi",
+    "usb1": "Telefone atidaryk Nustatymai, tada „Apie telefoną“. 7 kartus paliesk MIUI arba HyperOS versiją („Samsung“: komponavimo versijos numerį).",
+    "usb2": "Kūrėjo parinktyse („Xiaomi“: Papildomi nustatymai) įjunk „USB derinimas“.",
+    "usb3": "Atidaryk „Android Auto“ nustatymus ir 10 kartų paliesk versijos numerį. Meniu ⋮ pasirink „Start head unit server“.",
+    "usb4": "Prijunk telefoną USB laidu, čia paspausk „Prijungti per USB“ ir telefone leisk derinimą.",
+    "connectUsb": "Prijungti per USB",
+    "usbSearching": "Jungiamasi prie telefono per USB…",
+    "usbRefused": "Telefonas prijungtas, bet jo serveris išjungtas. Atlik 3 žingsnį.",
+    "noUsb": "USB laidu telefono nematau. Įjunk „USB derinimas“ ir naudok duomenis perduodantį laidą.",
+    "usbAuth": "Atrakink telefoną ir leisk USB derinimą. Pažymėk „Visada leisti“.",
+    "usbBusy": "Telefoną jau naudoja kita programa. Uždaryk „Android Studio“, „scrcpy“ ar kitą „adb“ programą ir iš naujo įkišk laidą."
   }
 }

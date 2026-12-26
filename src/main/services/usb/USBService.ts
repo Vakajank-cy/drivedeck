@@ -220,6 +220,9 @@ export class USBService {
 
   private isPhoneCandidate(device: Device): boolean {
     if (this.isDongle(device)) return false
+    // Windows has no driver for accessory mode. Switching the phone into it would only cut off the
+    // USB debugging interface that UsbAdbLink uses.
+    if (process.platform === 'win32') return false
     const cls = device.deviceClass
     if (cls === undefined) return false
     if (cls !== 0x00 && cls !== 0xff) return false

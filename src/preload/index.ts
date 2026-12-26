@@ -151,7 +151,8 @@ const api = {
       connect: (ip: string): Promise<{ ok: boolean }> =>
         ipcRenderer.invoke('phone-link:connect', ip),
       disconnect: (): Promise<void> => ipcRenderer.invoke('phone-link:disconnect'),
-      scan: (): Promise<string | null> => ipcRenderer.invoke('phone-link:scan')
+      scan: (): Promise<string | null> => ipcRenderer.invoke('phone-link:scan'),
+      copyReport: (): Promise<void> => ipcRenderer.invoke('phone-link:copy-report')
     },
     switchTransport: (): Promise<{ ok: boolean; active: 'dongle' | 'aa' | 'cp' | null }> =>
       ipcRenderer.invoke('transport:switch'),

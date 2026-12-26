@@ -176,11 +176,12 @@ declare global {
           state(): Promise<{
             state: 'off' | 'searching' | 'connected'
             host: string
-            reason: 'refused' | 'unreachable' | null
+            reason: 'refused' | 'unreachable' | 'stalled' | 'noUsb' | 'usbAuth' | 'usbBusy' | null
           }>
           connect(ip: string): Promise<{ ok: boolean }>
           disconnect(): Promise<void>
           scan(): Promise<string | null>
+          copyReport(): Promise<void>
         }
 
         switchTransport(): Promise<{ ok: boolean; active: 'dongle' | 'aa' | 'cp' | null }>

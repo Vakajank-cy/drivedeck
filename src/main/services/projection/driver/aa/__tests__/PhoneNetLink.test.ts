@@ -60,6 +60,7 @@ describe('PhoneNetLink', () => {
     ;(link as unknown as { socket: net.Socket }).socket.resume()
     ;(link as unknown as { socket: net.Socket }).socket.end()
     await lost
+    expect(link.snapshot().reason).toBe('stalled')
     await wait(link, 'ready')
     link.setTarget('')
     expect(link.snapshot().state).toBe('off')
@@ -73,12 +74,16 @@ describe('PhoneNetLink', () => {
       seen.push(name)
       if (name === 'services') services = data
     })
-    expect(await findPhone(['127.0.0.1'], 5392)).toBe('127.0.0.1')
-    seen.length = 0
+    let connections = 0
+    phone.on('connection', () => connections++)
+    const found = await findPhone(['127.0.0.1'], 5392)
+    expect(found?.host).toBe('127.0.0.1')
 
     const link = new PhoneNetLink(5392)
+    link.offer(found!.host, found!.socket)
+    const ready = wait(link, 'ready')
     link.setTarget('127.0.0.1')
-    await wait(link, 'ready')
+    await ready
     const aa = new AAStack({
       huName: 'DriveDeck',
       videoWidth: 1280,
@@ -92,6 +97,10 @@ describe('PhoneNetLink', () => {
     aa.attachSocket(link.take()!)
     await vi.waitFor(() => expect(services).toBeDefined(), { timeout: 10_000 })
     expect(seen).toEqual(expect.arrayContaining(['version', 'secure', 'auth', 'services']))
+    // A real phone may ignore a second client, so searching must not use one up
+    expect(connections).toBe(1)
+    link.markRunning()
+    expect(link.snapshot()).toMatchObject({ state: 'connected', reason: null })
     expect(services!.toString('latin1')).toContain('DriveDeck')
     link.setTarget('')
     aa.stop()

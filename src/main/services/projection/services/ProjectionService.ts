@@ -31,10 +31,13 @@ import { AaDriver } from '../driver/aa/aaDriver'
 import {
   findPhone,
   isLocalPhoneAddress,
+  PHONE_SERVER_PORT,
   type PhoneLinkSnapshot,
-  PhoneNetLink
+  PhoneNetLink,
+  USB_HOST
 } from '../driver/aa/PhoneNetLink'
 import { runRendererAoapHandshake } from '../driver/aa/stack/aoap/rendererHandshake'
+import { UsbAdbLink } from '../driver/aa/UsbAdbLink'
 import type { IPhoneDriver } from '../driver/IPhoneDriver'
 import { ProjectionDriverManager } from '../drivers/ProjectionDriverManager'
 import { type ProjectionIpcHost, registerProjectionIpc } from '../ipc'
@@ -187,12 +190,16 @@ export class ProjectionService {
 
   private aaBtSupervisor: AaBluetoothSupervisor | null = null
   private wirelessPhoneInRange = false
-  private readonly phoneLink = new PhoneNetLink()
+  private readonly usbLink = new UsbAdbLink(usb, path.join(app.getPath('userData'), 'usb-key'))
+  private readonly phoneLink = new PhoneNetLink(PHONE_SERVER_PORT, (onApproval) =>
+    this.usbLink.dial(onApproval)
+  )
   private btInitialQueryDone = false
   private isSwitching = false
   private sessionActiveSent: boolean | null = null
 
   private readonly onAaConnected = (): void => {
+    this.phoneLink.markRunning()
     this.refreshAaBtPairedList().catch(() => {})
   }
   private readonly onAaDisconnected = (): void => {
@@ -314,7 +321,9 @@ export class ProjectionService {
   }
 
   private syncPhoneLink(): void {
-    this.phoneLink.setTarget(this.config.phoneLinkEnabled ? this.config.phoneIp : '')
+    const target = this.config.phoneLinkEnabled ? this.config.phoneIp : ''
+    this.phoneLink.setTarget(target)
+    if (target !== USB_HOST) void this.usbLink.close().catch(() => {})
   }
 
   public getPhoneLink(): PhoneLinkSnapshot {
@@ -323,7 +332,7 @@ export class ProjectionService {
 
   public connectPhoneLink(host: string): { ok: boolean } {
     const phoneIp = typeof host === 'string' ? host.trim() : ''
-    if (!isLocalPhoneAddress(phoneIp)) return { ok: false }
+    if (phoneIp !== USB_HOST && !isLocalPhoneAddress(phoneIp)) return { ok: false }
     configEvents.emit('requestSave', { phoneIp, phoneLinkEnabled: true })
     return { ok: true }
   }
@@ -332,8 +341,11 @@ export class ProjectionService {
     configEvents.emit('requestSave', { phoneLinkEnabled: false })
   }
 
-  public scanForPhone(): Promise<string | null> {
-    return findPhone()
+  public async scanForPhone(): Promise<string | null> {
+    const found = await findPhone()
+    if (!found) return null
+    this.phoneLink.offer(found.host, found.socket)
+    return found.host
   }
 
   private syncAaBtSupervisor(): void {
@@ -968,6 +980,7 @@ export class ProjectionService {
   public beginShutdown(): void {
     this.shuttingDown = true
     this.phoneLink.setTarget('')
+    void this.usbLink.close().catch(() => {})
     this.unsubscribeConfigEvents()
     this.systemSound.dispose()
     this.audioMonitor?.stop()

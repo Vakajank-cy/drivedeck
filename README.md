@@ -8,6 +8,7 @@ The interface is available in English, Lithuanian and Russian.
 
 | Phone | Connection | Extra hardware |
 |---|---|---|
+| Android | Android Auto over a USB cable | None |
 | Android | Android Auto over Wi-Fi | None |
 | Android | Android Auto through a USB adapter | Carlinkit CPC200-CCPA |
 | iPhone | CarPlay, wired or wireless | Carlinkit CPC200-CCPA |
@@ -18,10 +19,19 @@ You also need 64-bit Windows 10 or 11.
 
 ## Install
 
-1. Download `DriveDeck-1.0.0-windows-x64.exe` from Releases and run it.
+1. Download `DriveDeck-1.0.1-windows-x64.exe` from Releases and run it.
 2. The installer is not code-signed yet, so Windows SmartScreen may warn you. Choose **More info**, then **Run anyway**, only if you got the file from this repository.
 
-## Connect an Android phone
+## Connect an Android phone by USB
+
+1. Turn on developer options: **Settings**, **About phone**, then tap the MIUI, HyperOS or build version 7 times.
+2. In developer options turn on **USB debugging**.
+3. Open the Android Auto settings and tap the version number 10 times. In the **⋮** menu choose **Start head unit server**.
+4. Plug the phone in and press **Connect by USB**. Allow debugging on the phone and tick **Always allow**.
+
+No driver has to be replaced. Close Android Studio, scrcpy and other programs that use `adb` first, because only one program can use the phone at a time. USB debugging gives a trusted computer deep access to the phone, so turn it off when you no longer need it.
+
+## Connect an Android phone by Wi-Fi
 
 1. Put the phone and the PC on the same Wi-Fi network.
 2. On the phone open **Settings**, then **Android Auto**. Tap the version number 10 times to turn on developer settings.
@@ -29,6 +39,10 @@ You also need 64-bit Windows 10 or 11.
 4. In DriveDeck press **Find phone**. You can also type the phone's IP address.
 
 Only addresses on your own network are contacted. Guest networks often block devices from seeing each other. If the phone is not found, use a normal network or the phone's hotspot.
+
+If the phone is found but nothing starts, unlock it and accept any prompts. Then stop and start the head unit server on the phone.
+
+**Copy connection report** puts a log on the clipboard for a bug report. It contains local network addresses. Nothing is sent automatically.
 
 ## Connect an iPhone
 
@@ -38,7 +52,7 @@ Only addresses on your own network are contacted. Guest networks often block dev
 
 ## Status
 
-Version 1.0.0 is a first test release. The Android Auto handshake is tested automatically against a simulated phone (`scripts/tools/fake-phone.cjs`).
+Version 1.0.1 is a test release. The Android Auto handshake is tested automatically against a simulated phone (`scripts/tools/fake-phone.cjs`).
 
 ## Build
 

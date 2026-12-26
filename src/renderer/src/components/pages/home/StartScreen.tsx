@@ -45,11 +45,17 @@ export function StartScreen() {
   const { dongleDetected } = useTransportState()
   const link = usePhoneLink()
 
-  const [ip, setIp] = useState(savedIp)
+  const [ip, setIp] = useState(savedIp === 'usb' ? '' : savedIp)
+  const [chosen, setChosen] = useState<'usb' | 'wifi'>('usb')
   const [scanning, setScanning] = useState(false)
+  const [copied, setCopied] = useState(false)
   const [problem, setProblem] = useState<'notFound' | 'badIp' | null>(null)
 
-  useEffect(() => setIp(savedIp), [savedIp])
+  useEffect(() => {
+    if (!savedIp) return
+    setChosen(savedIp === 'usb' ? 'usb' : 'wifi')
+    if (savedIp !== 'usb') setIp(savedIp)
+  }, [savedIp])
 
   // The video plane sits behind this window, so nothing may cover it while streaming
   if (isStreaming) return null
@@ -77,22 +83,23 @@ export function StartScreen() {
   }
 
   const linked = link.state !== 'off'
-  const status = scanning
-    ? t('start.finding')
-    : problem
-      ? t(`start.${problem}`)
-      : link.state === 'connected'
-        ? t('start.stConnected')
-        : link.state === 'searching'
-          ? t(
-              link.reason === 'refused'
-                ? 'start.stRefused'
-                : link.reason === 'unreachable'
-                  ? 'start.stUnreachable'
-                  : 'start.stSearching',
-              { host: link.host }
-            )
-          : ''
+  const mode = linked ? (link.host === 'usb' ? 'usb' : 'wifi') : chosen
+  const statusKey = (): string => {
+    if (scanning) return 'finding'
+    if (problem) return problem
+    if (!linked) return ''
+    if (link.reason === 'stalled') return 'stStalled'
+    if (link.state === 'connected') return 'stConnected'
+    if (link.reason === 'noUsb' || link.reason === 'usbAuth' || link.reason === 'usbBusy')
+      return link.reason
+    if (link.reason === 'refused') return mode === 'usb' ? 'usbRefused' : 'stRefused'
+    if (mode === 'usb') return 'usbSearching'
+    return link.reason === 'unreachable' ? 'stUnreachable' : 'stSearching'
+  }
+  const key = statusKey()
+  const status = key && t(`start.${key}`, { host: link.host })
+  const steps =
+    mode === 'usb' ? ['usb1', 'usb2', 'usb3', 'usb4'] : ['step1', 'step2', 'step3', 'step4']
 
   return (
     <Box
@@ -172,14 +179,40 @@ export function StartScreen() {
               {t('start.androidVia')}
             </Typography>
 
+            <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
+              {(['usb', 'wifi'] as const).map((m) => (
+                <ButtonBase
+                  key={m}
+                  aria-pressed={mode === m}
+                  disabled={linked || scanning}
+                  onClick={() => {
+                    setProblem(null)
+                    setChosen(m)
+                  }}
+                  sx={{
+                    height: 44,
+                    px: 2,
+                    fontFamily: 'inherit',
+                    fontSize: 16,
+                    fontWeight: 500,
+                    borderRadius: '8px',
+                    border: `1px solid ${mode === m ? 'var(--ui-highlight)' : line}`,
+                    color: mode === m ? 'var(--ui-highlight)' : 'text.secondary',
+                    ...focusRing
+                  }}
+                >
+                  {t(m === 'usb' ? 'start.viaUsb' : 'start.viaWifi')}
+                </ButtonBase>
+              ))}
+            </Box>
+
             <Box
               component="ol"
               sx={{ my: 2, pl: 3, fontSize: 17, lineHeight: 1.45, '& li': { mb: 0.75, pl: 0.5 } }}
             >
-              <li>{t('start.step1')}</li>
-              <li>{t('start.step2')}</li>
-              <li>{t('start.step3')}</li>
-              <li>{t('start.step4')}</li>
+              {steps.map((step) => (
+                <li key={step}>{t(`start.${step}`)}</li>
+              ))}
             </Box>
 
             <Box
@@ -195,6 +228,15 @@ export function StartScreen() {
                   sx={quietButton}
                 >
                   {t('start.disconnect')}
+                </ButtonBase>
+              ) : mode === 'usb' ? (
+                <ButtonBase
+                  key="usb"
+                  type="button"
+                  onClick={() => void connect('usb')}
+                  sx={primaryButton}
+                >
+                  {t('start.connectUsb')}
                 </ButtonBase>
               ) : (
                 <>
@@ -231,6 +273,23 @@ export function StartScreen() {
             <Typography role="status" sx={{ mt: 1.5, minHeight: 48, fontSize: 16 }}>
               {status}
             </Typography>
+            <ButtonBase
+              onClick={() =>
+                void window.projection.ipc.phoneLink.copyReport().then(() => setCopied(true))
+              }
+              sx={{
+                mt: 1,
+                py: 1,
+                fontFamily: 'inherit',
+                fontSize: 15,
+                color: 'text.secondary',
+                textDecoration: 'underline',
+                textUnderlineOffset: '4px',
+                ...focusRing
+              }}
+            >
+              {copied ? t('start.reportCopied') : t('start.report')}
+            </ButtonBase>
           </Box>
 
           <Box component="section" sx={{ borderTop: `1px solid ${line}`, pt: 2.5 }}>

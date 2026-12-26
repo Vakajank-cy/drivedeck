@@ -5,7 +5,7 @@ import { Home } from '../Home'
 
 const phoneLink = {
   state: vi.fn(async () => ({ state: 'off', host: '', reason: null })),
-  connect: vi.fn(async (ip: string) => ({ ok: ip === '192.168.1.25' })),
+  connect: vi.fn(async (ip: string) => ({ ok: ip === '192.168.1.25' || ip === 'usb' })),
   disconnect: vi.fn(async () => {}),
   scan: vi.fn(async (): Promise<string | null> => null)
 }
@@ -27,6 +27,7 @@ describe('Home', () => {
 
   test('finds the phone, and explains when none is found', async () => {
     render(<Home />)
+    fireEvent.click(screen.getByText('Wi-Fi'))
     fireEvent.click(screen.getByText('Find phone'))
     await screen.findByText(/No phone found/)
     phoneLink.scan.mockResolvedValueOnce('192.168.1.25')
@@ -45,6 +46,16 @@ describe('Home', () => {
     expect(await screen.findByText(/Do step 3/)).toBeInTheDocument()
     fireEvent.click(screen.getByText('Disconnect'))
     expect(phoneLink.disconnect).toHaveBeenCalled()
+  })
+
+  test('connects by USB and explains a missing approval', async () => {
+    render(<Home />)
+    fireEvent.click(screen.getByText('Connect by USB'))
+    await waitFor(() => expect(phoneLink.connect).toHaveBeenCalledWith('usb'))
+    act(() =>
+      emit({ type: 'phoneLink', payload: { state: 'searching', host: 'usb', reason: 'usbAuth' } })
+    )
+    expect(await screen.findByText(/allow USB debugging/)).toBeInTheDocument()
   })
 
   test('covers nothing while video is streaming', () => {
