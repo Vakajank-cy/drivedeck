@@ -132,7 +132,7 @@ describe('SettingsFieldControl', () => {
       />
     )
     // Default color shows as hex, reset stays disabled until a custom color exists
-    expect(screen.getByText('#00FFFF')).toBeInTheDocument()
+    expect(screen.getByText('#FFB347')).toBeInTheDocument()
     expect(screen.getByTestId('icon-button')).toBeDisabled()
 
     rerender(

@@ -1,5 +1,5 @@
-appId: dev.f-io.livi
-productName: LIVI
+appId: lt.vakaris.drivedeck
+productName: DriveDeck
 
 directories:
   buildResources: assets
@@ -85,9 +85,11 @@ dmg:
 appImage:
   artifactName: ${name}-${version}-linux-${arch}.${ext}
 
+afterPack: scripts/afterPack.cjs
+
 npmRebuild: false
 
-copyright: 'Copyright © 2026 Lasse Heitgres'
+copyright: 'Copyright © 2026 Vakaris Jonas Jankauskas. Based on LIVI, © Lasse Heitgres. GPL-3.0-or-later'
 publish: null
 
 win:
@@ -96,9 +98,13 @@ win:
       arch:
         - x64
   icon: icons/win/livi.ico
-  executableName: LIVI
+  executableName: DriveDeck
   artifactName: ${name}-${version}-windows-${arch}.${ext}
   extraResources:
+    - from: LICENSE
+      to: LICENSE.txt
+    - from: NOTICE
+      to: NOTICE.txt
     - from: assets/gstreamer/windows-x64
       to: gstreamer/windows-x64
       filter:

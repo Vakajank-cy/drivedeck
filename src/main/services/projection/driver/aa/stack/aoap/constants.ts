@@ -37,10 +37,10 @@ export const STRING_SERIAL = 5
 // in the connection dialog.
 export const AOAP_MANUFACTURER = 'Android'
 export const AOAP_MODEL = 'Android Auto'
-export const AOAP_DESCRIPTION = 'LIVI Wired Android Auto host'
+export const AOAP_DESCRIPTION = 'DriveDeck Wired Android Auto host'
 export const AOAP_VERSION = '2.0.1'
 export const AOAP_URI = 'https://github.com/f-io/LIVI'
-export const AOAP_SERIAL = 'LIVI-0001'
+export const AOAP_SERIAL = 'DriveDeck-0001'
 
 // Loopback address the bridge advertises for the AA TcpServer to connect to.
 // Random-ish high port to avoid clashing with the wireless 5277.

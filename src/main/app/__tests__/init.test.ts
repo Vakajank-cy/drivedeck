@@ -15,6 +15,6 @@ describe('setupAppIdentity', () => {
   test('sets expected app user model id', () => {
     setupAppIdentity()
 
-    expect(electronApp.setAppUserModelId).toHaveBeenCalledWith('com.livi.app')
+    expect(electronApp.setAppUserModelId).toHaveBeenCalledWith('lt.vakaris.drivedeck')
   })
 })

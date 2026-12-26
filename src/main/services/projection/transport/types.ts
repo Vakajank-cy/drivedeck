@@ -36,6 +36,8 @@ export type ArbiterDeps = {
   getActiveTransport: () => Transport | null
   isDongleSessionActive: () => boolean
   isWiredAaSessionActive: () => boolean
+  // Phone reached over the LAN: its USB cable is only a charger then
+  isNetworkLinkEnabled?: () => boolean
   isWiredCpSessionActive: () => boolean
   onChange: () => void
   onShouldStop: () => Promise<void>

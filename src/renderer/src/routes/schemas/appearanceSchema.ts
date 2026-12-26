@@ -36,6 +36,7 @@ export const appearanceSchema: SettingsNode<Config> = {
     {
       type: 'route',
       label: 'UI Colors',
+      labelKey: 'settings.uiColors',
       route: 'ui-colors',
       path: '',
       children: [
@@ -92,12 +93,14 @@ export const appearanceSchema: SettingsNode<Config> = {
     {
       type: 'route',
       label: 'Contrast / Gamma',
+      labelKey: 'settings.contrastGamma',
       route: 'display-contrast-gamma',
       path: '',
       children: [
         {
           type: 'custom',
           label: 'Contrast / Gamma',
+          labelKey: 'settings.contrastGamma',
           path: 'displayGamma',
           component: ContrastGammaCalibration
         }
@@ -106,12 +109,14 @@ export const appearanceSchema: SettingsNode<Config> = {
     {
       type: 'route',
       label: 'Color',
+      labelKey: 'settings.color',
       route: 'display-color',
       path: '',
       children: [
         {
           type: 'custom',
           label: 'Color',
+          labelKey: 'settings.color',
           path: 'displayColorR',
           component: ColorCalibration
         }

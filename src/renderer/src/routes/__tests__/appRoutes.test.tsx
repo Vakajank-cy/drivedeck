@@ -21,7 +21,7 @@ describe('appRoutes', () => {
   test('contains expected top-level app routes', async () => {
     const root = appRoutes[0]
     const paths = (root.children ?? []).map((r: any) => r.path)
-    expect(paths).toEqual(['/home', '/telemetry', '/cluster', '/media', '/camera', '/settings/*'])
+    expect(paths).toEqual([undefined, '/home', '/telemetry', '/cluster', '/media', '/camera', '/settings/*'])
   })
 
   test('falls back to empty settings children when settingsRoutes is missing', async () => {

@@ -101,7 +101,9 @@ export class TransportArbiter {
         console.log('[TransportArbiter] wired phone marked connected')
         const wirelessAaActive =
           this.deps.getActiveTransport() === 'aa' && !this.deps.isWiredAaSessionActive()
-        if (wirelessAaActive && !this.override && this.deps.getPreference() !== 'dongle') {
+        if (this.deps.isNetworkLinkEnabled?.()) {
+          console.log('[TransportArbiter] network link in use, ignoring USB phone')
+        } else if (wirelessAaActive && !this.override && this.deps.getPreference() !== 'dongle') {
           console.log('[TransportArbiter] preempting wireless AA session for the wired phone')
           void this.deps
             .onShouldStop()
@@ -173,7 +175,7 @@ export class TransportArbiter {
   detectedCandidates(): Candidate[] {
     const list: Candidate[] = []
     if (this.dongleConnected) list.push(DONGLE)
-    if (this.phoneConnected) list.push(AA_WIRED)
+    if (this.phoneConnected && !this.deps.isNetworkLinkEnabled?.()) list.push(AA_WIRED)
     const offerWireless =
       this.deps.isWirelessEnabled() &&
       (this.deps.isWirelessPhoneInRange() || this.deps.isWiredAaSessionActive())
@@ -226,7 +228,9 @@ export class TransportArbiter {
     }
 
     // 'auto' — fallback priority: wired AA (direct USB) > dongle > wireless
-    return sticky() ?? wiredAa ?? findByT('dongle') ?? detected[0]
+    // A phone the user linked over the network was asked for by address, so it beats the dongle
+    const linked = this.deps.isNetworkLinkEnabled?.() ? findByT('aa') : undefined
+    return sticky() ?? wiredAa ?? linked ?? findByT('dongle') ?? detected[0]
   }
 
   decideNextStart(): StartDecision {

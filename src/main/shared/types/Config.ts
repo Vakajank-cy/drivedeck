@@ -91,6 +91,9 @@ export type WindowBounds = {
 export type Config = {
   wirelessAaEnabled: boolean
   wirelessCpEnabled: boolean
+  // Android Auto over the local network, to the phone's own head unit server
+  phoneIp: string
+  phoneLinkEnabled: boolean
   connectionPreference: ConnectionPreference
 
   // Wi-Fi + Bluetooth

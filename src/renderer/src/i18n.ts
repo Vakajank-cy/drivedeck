@@ -3,12 +3,16 @@ import { initReactI18next } from 'react-i18next'
 import de from './locales/de.json'
 import en from './locales/en.json'
 import fr from './locales/fr.json'
+import lt from './locales/lt.json'
+import ru from './locales/ru.json'
 import ua from './locales/ua.json'
 
 i18n.use(initReactI18next).init({
   debug: false,
   resources: {
     en: { translation: en }, // English
+    lt: { translation: lt }, // Lithuanian
+    ru: { translation: ru }, // Russian
     de: { translation: de }, // German
     ua: { translation: ua }, // backward compatibility
     uk: { translation: ua }, // official ISO code (generic)
@@ -17,7 +21,7 @@ i18n.use(initReactI18next).init({
   },
   lng: 'en',
   fallbackLng: 'en',
-  supportedLngs: ['en', 'de', 'ua', 'fr', 'uk', 'uk-UA'],
+  supportedLngs: ['en', 'lt', 'ru', 'de', 'ua', 'fr', 'uk', 'uk-UA'],
   nonExplicitSupportedLngs: true,
   interpolation: { escapeValue: false }
 })

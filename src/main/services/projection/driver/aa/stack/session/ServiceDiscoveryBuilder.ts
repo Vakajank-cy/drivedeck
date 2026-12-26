@@ -355,7 +355,7 @@ export function buildServiceDiscoveryResponse(
 
   const sdrFields: Record<string, unknown> = {
     driverPosition: cfg.driverPosition ?? 0,
-    displayName: cfg.huName ?? 'LIVI',
+    displayName: cfg.huName ?? 'DriveDeck',
     probeForSupport: false,
     connectionConfiguration: {
       pingConfiguration: {
@@ -366,21 +366,21 @@ export function buildServiceDiscoveryResponse(
       }
     },
     headunitInfo: {
-      make: 'LIVI',
+      make: 'DriveDeck',
       model: 'Universal',
       year: '2026',
-      vehicleId: 'livi-001',
-      headUnitMake: 'LIVI',
-      headUnitModel: 'LIVI Head Unit',
+      vehicleId: 'drivedeck-001',
+      headUnitMake: 'DriveDeck',
+      headUnitModel: 'DriveDeck Head Unit',
       headUnitSoftwareBuild: '1',
       headUnitSoftwareVersion: '1.0'
     },
-    make: 'LIVI',
+    make: 'DriveDeck',
     model: 'Universal',
     year: '2026',
-    vehicleId: 'livi-001',
-    headUnitMake: 'LIVI',
-    headUnitModel: 'LIVI Head Unit',
+    vehicleId: 'drivedeck-001',
+    headUnitMake: 'DriveDeck',
+    headUnitModel: 'DriveDeck Head Unit',
     headUnitSoftwareBuild: '1',
     headUnitSoftwareVersion: '1.0',
     canPlayNativeMediaDuringVr: true,

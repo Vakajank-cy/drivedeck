@@ -20,8 +20,13 @@ vi.mock('@shared/types', () => ({
     width: 800,
     height: 480,
     kiosk: true,
+    language: 'en',
     bindings: {}
   }
+}))
+
+vi.mock('electron', () => ({
+  app: { getPreferredSystemLanguages: vi.fn(() => ['lt-LT']) }
 }))
 
 describe('loadConfig', () => {
@@ -34,20 +39,20 @@ describe('loadConfig', () => {
 
     const result = loadConfig()
 
-    expect(result).toEqual({ width: 800, height: 480, kiosk: true, bindings: {} })
+    expect(result).toEqual({ width: 800, height: 480, kiosk: true, language: 'lt', bindings: {} })
     expect(writeFileSync).toHaveBeenCalledWith('/tmp/config.json', JSON.stringify(result, null, 2))
   })
 
   test('reads and returns merged config from file', () => {
     ;(existsSync as Mock).mockReturnValue(true)
     ;(readFileSync as Mock).mockReturnValue(
-      JSON.stringify({ width: 1024, height: 600, kiosk: false, bindings: {} })
+      JSON.stringify({ width: 1024, height: 600, kiosk: false, language: 'ru', bindings: {} })
     )
 
     const result = loadConfig()
 
     expect(readFileSync).toHaveBeenCalledWith('/tmp/config.json', 'utf8')
-    expect(result).toEqual({ width: 1024, height: 600, kiosk: false, bindings: {} })
+    expect(result).toEqual({ width: 1024, height: 600, kiosk: false, language: 'ru', bindings: {} })
     expect(writeFileSync).not.toHaveBeenCalled()
   })
 
@@ -59,7 +64,7 @@ describe('loadConfig', () => {
 
     const result = loadConfig()
 
-    expect(result).toEqual({ width: 800, height: 480, kiosk: true, bindings: {} })
+    expect(result).toEqual({ width: 800, height: 480, kiosk: true, language: 'lt', bindings: {} })
     expect(warnSpy).toHaveBeenCalled()
     expect(writeFileSync).toHaveBeenCalledWith('/tmp/config.json', JSON.stringify(result, null, 2))
 

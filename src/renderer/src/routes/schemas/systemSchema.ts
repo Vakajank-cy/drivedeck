@@ -3,7 +3,6 @@ import { About } from '../../components/pages/settings/pages/system/About'
 import { Debug } from '../../components/pages/settings/pages/system/debug/Debug'
 import { PowerOff } from '../../components/pages/settings/pages/system/PowerOff'
 import { Restart } from '../../components/pages/settings/pages/system/Restart'
-import { SoftwareUpdate } from '../../components/pages/settings/pages/system/softwareUpdate/SoftwareUpdate'
 import { USBDongle } from '../../components/pages/settings/pages/system/usbDongle/USBDongle'
 import type { SettingsNode } from '../types'
 
@@ -59,22 +58,6 @@ export const systemSchema: SettingsNode<Config> = {
           labelKey: 'settings.usbDongle',
           path: 'carName',
           component: USBDongle
-        }
-      ]
-    },
-    {
-      type: 'route',
-      label: 'Software Update',
-      labelKey: 'settings.softwareUpdate',
-      route: 'softwareUpdate',
-      path: '',
-      children: [
-        {
-          type: 'custom',
-          label: 'Software Update',
-          labelKey: 'settings.softwareUpdate',
-          path: 'carName',
-          component: SoftwareUpdate
         }
       ]
     },

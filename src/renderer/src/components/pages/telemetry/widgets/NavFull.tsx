@@ -7,7 +7,7 @@ import SignpostIcon from '@mui/icons-material/Signpost'
 import { Box, Stack, Typography } from '@mui/material'
 import type { NaviBag } from '@shared/types'
 
-import { NavLocale, translateNavigation } from '@shared/utils/translateNavigation'
+import { navLocaleFromLanguage, translateNavigation } from '@shared/utils/translateNavigation'
 import { useLiviStore } from '@store/store'
 import * as React from 'react'
 import { CENTER_X, NAV_DIVIDER_Y, NAV_Y } from '../dashboards/constants'
@@ -18,11 +18,6 @@ export type NavFullProps = {
 }
 
 type ProjectionEventMsg = { type: string; payload?: unknown }
-
-function navLocaleFromSettings(v: unknown): NavLocale {
-  if (v === 'de' || v === 'ua' || v === 'en') return v
-  return 'en'
-}
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null
@@ -95,7 +90,7 @@ function mergeNavi(prev: NaviBag | null, patch: Partial<NaviBag> | null): NaviBa
 
 export function NavFull({ className }: NavFullProps) {
   const settings = useLiviStore((s) => s.settings)
-  const locale = navLocaleFromSettings(settings?.language)
+  const locale = navLocaleFromLanguage(settings?.language)
 
   const [navi, setNavi] = React.useState<NaviBag | null>(null)
 

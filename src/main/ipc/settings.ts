@@ -38,7 +38,9 @@ export function registerSettingsIpc(runtimeState: runtimeStateProps) {
 
   registerIpcHandle('app:getLatestRelease', async () => {
     try {
-      const repo = process.env.UPDATE_REPO || 'f-io/LIVI'
+      // No DriveDeck release feed yet, and upstream LIVI must never be offered as an update
+      const repo = process.env.UPDATE_REPO
+      if (!repo && !process.env.UPDATE_FEED) return { version: '', url: undefined }
       const feed = process.env.UPDATE_FEED || `https://api.github.com/repos/${repo}/releases/latest`
       const res = await fetch(feed, { headers: { 'User-Agent': 'LIVI-updater' } })
       if (!res.ok) throw new Error(`feed ${res.status}`)

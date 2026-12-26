@@ -1,7 +1,7 @@
 export const themeColors = {
   // Background defaults
-  light: '#d4d4d4',
-  dark: '#000000',
+  light: '#dcdfdd',
+  dark: '#0e1113',
 
   // Text colors
   textPrimaryLight: '#000000',
@@ -10,13 +10,13 @@ export const themeColors = {
   textSecondaryDark: '#bbbbbb',
 
   // Highlight (primary) colors
-  primaryColorLight: '#ff0000',
-  primaryColorDark: '#00ffff',
+  primaryColorLight: '#a84a00',
+  primaryColorDark: '#ffb347',
 
   highlightFocusedFieldLight: '#cccccc',
   highlightFocusedFieldDark: '#bbbbbb',
-  highlightColorLight: '#ff0000',
-  highlightColorDark: '#00ffff',
+  highlightColorLight: '#a84a00',
+  highlightColorDark: '#ffb347',
 
   // Highlight active projection stream
   successLight: '#81c784',

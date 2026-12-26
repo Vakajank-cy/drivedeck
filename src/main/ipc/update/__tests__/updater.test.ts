@@ -2,6 +2,7 @@ describe('Updater', () => {
   const originalPlatform = process.platform
 
   beforeEach(async () => {
+    process.env.UPDATE_REPO = 'f-io/LIVI'
     vi.resetModules()
     vi.clearAllMocks()
   })

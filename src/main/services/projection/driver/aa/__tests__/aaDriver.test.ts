@@ -191,12 +191,12 @@ describe('AaDriver.start — wireless', () => {
     expect(cfg.driverPosition).toBe(1)
   })
 
-  test('config seed: empty carName falls back to "LIVI"', async () => {
+  test('config seed: empty carName falls back to "DriveDeck"', async () => {
     const d = new AaDriver()
     await d.start({ ...baseCfg(), carName: '   ' } as unknown as Config)
     const cfg = lastAaStack.instance!.cfg as Record<string, unknown>
-    expect(cfg.huName).toBe('LIVI')
-    expect(cfg.wifiSsid).toBe('LIVI')
+    expect(cfg.huName).toBe('DriveDeck')
+    expect(cfg.wifiSsid).toBe('DriveDeck')
   })
 
   test('config seed: wifiPassword defaults to "12345678" when empty', async () => {

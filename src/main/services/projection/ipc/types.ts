@@ -1,5 +1,6 @@
 import type { Config, DongleFirmwareAction, DongleFwApiRaw } from '@shared/types'
 import type { WebContents } from 'electron'
+import type { PhoneLinkSnapshot } from '../driver/aa/PhoneNetLink'
 import type { SendableMessage } from '../messages/sendable'
 import type { FirmwareUpdateService } from '../services/FirmwareUpdateService'
 import type { LogicalStreamKey } from '../services/ProjectionAudio'
@@ -40,6 +41,12 @@ export interface ProjectionIpcHost {
   switchTransport(): Promise<{ ok: boolean; active: Transport | null }>
   getTransportState(): TransportSnapshot
   applyCodecCapabilities(caps: unknown): void
+
+  // Phone over the local network
+  getPhoneLink(): PhoneLinkSnapshot
+  connectPhoneLink(host: string): { ok: boolean }
+  disconnectPhoneLink(): void
+  scanForPhone(): Promise<string | null>
 
   // Driver send
   send(msg: SendableMessage): Promise<boolean>

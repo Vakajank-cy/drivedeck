@@ -10,6 +10,10 @@ export const appRoutes = [
     element: <Layout />,
     children: [
       {
+        index: true,
+        element: <Home />
+      },
+      {
         path: `/${RoutePath.Home}`,
         element: <Home />
       },

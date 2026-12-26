@@ -172,6 +172,17 @@ declare global {
 
         connectBluetoothPairedDevice(mac: string): Promise<{ ok: boolean }>
 
+        phoneLink: {
+          state(): Promise<{
+            state: 'off' | 'searching' | 'connected'
+            host: string
+            reason: 'refused' | 'unreachable' | null
+          }>
+          connect(ip: string): Promise<{ ok: boolean }>
+          disconnect(): Promise<void>
+          scan(): Promise<string | null>
+        }
+
         switchTransport(): Promise<{ ok: boolean; active: 'dongle' | 'aa' | 'cp' | null }>
         getTransportState(): Promise<{
           active: 'dongle' | 'aa' | 'cp' | null

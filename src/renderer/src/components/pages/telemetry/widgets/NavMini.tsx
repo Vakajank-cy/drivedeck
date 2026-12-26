@@ -3,7 +3,7 @@ import RouteIcon from '@mui/icons-material/Route'
 import SignpostIcon from '@mui/icons-material/Signpost'
 import { Box, Typography, useTheme } from '@mui/material'
 import type { NaviBag } from '@shared/types'
-import { NavLocale, translateNavigation } from '@shared/utils/translateNavigation'
+import { navLocaleFromLanguage, translateNavigation } from '@shared/utils/translateNavigation'
 
 import { useLiviStore } from '@store/store'
 import * as React from 'react'
@@ -12,11 +12,6 @@ import { Clock } from './Clock'
 import { ManeuverGraphic } from './ManeuverIcon'
 
 type ProjectionEventMsg = { type: string; payload?: unknown }
-
-function navLocaleFromSettings(v: unknown): NavLocale {
-  if (v === 'de' || v === 'ua' || v === 'en') return v
-  return 'en'
-}
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null
@@ -69,7 +64,7 @@ export type NavMiniProps = {
 export function NavMini({ className, iconSize = 56 }: NavMiniProps) {
   const theme = useTheme()
   const settings = useLiviStore((s) => s.settings)
-  const locale = navLocaleFromSettings(settings?.language)
+  const locale = navLocaleFromLanguage(settings?.language)
 
   const [navi, setNavi] = React.useState<NaviBag | null>(null)
 

@@ -37,7 +37,8 @@ export class Updater {
 
       let url = directUrl
       if (!url) {
-        const repo = process.env.UPDATE_REPO || 'f-io/LIVI'
+        const repo = process.env.UPDATE_REPO
+        if (!repo && !process.env.UPDATE_FEED) throw new Error('No update feed configured')
         const feed =
           process.env.UPDATE_FEED || `https://api.github.com/repos/${repo}/releases/latest`
         const res = await fetch(feed, { headers: { 'User-Agent': 'LIVI-updater' } })

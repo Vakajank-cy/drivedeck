@@ -1,0 +1,17 @@
+DriveDeck
+Copyright (C) 2026 Vakaris Jonas Jankauskas
+
+Based on LIVI 7.4.1 by Lasse Heitgres and contributors
+https://github.com/f-io/LIVI (tag v7.4.1)
+
+Changed on 2026-12-27:
+- Android Auto over the local network, without a USB driver or adapter
+- New start screen, name, icon and colours
+- Lithuanian and Russian translations
+- Update check against the upstream project removed
+
+DriveDeck is free software under the GNU General Public License, version 3 or
+later. See LICENSE. It comes with no warranty.
+
+Not affiliated with or endorsed by Apple or Google. CarPlay is a trademark of
+Apple Inc. Android and Android Auto are trademarks of Google LLC.

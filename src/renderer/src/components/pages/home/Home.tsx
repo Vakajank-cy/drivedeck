@@ -1,3 +1,3 @@
-export const Home = () => {
-  return <div />
-}
+import { StartScreen } from './StartScreen'
+
+export const Home = () => <StartScreen />

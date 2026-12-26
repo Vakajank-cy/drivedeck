@@ -146,6 +146,13 @@ const api = {
       ipcRenderer.invoke('projection-bt-forget-device', mac),
     dongleFirmware: (action: 'check' | 'download' | 'upload' | 'status'): Promise<unknown> =>
       ipcRenderer.invoke('dongle-fw', { action }),
+    phoneLink: {
+      state: (): Promise<unknown> => ipcRenderer.invoke('phone-link:state'),
+      connect: (ip: string): Promise<{ ok: boolean }> =>
+        ipcRenderer.invoke('phone-link:connect', ip),
+      disconnect: (): Promise<void> => ipcRenderer.invoke('phone-link:disconnect'),
+      scan: (): Promise<string | null> => ipcRenderer.invoke('phone-link:scan')
+    },
     switchTransport: (): Promise<{ ok: boolean; active: 'dongle' | 'aa' | 'cp' | null }> =>
       ipcRenderer.invoke('transport:switch'),
     getTransportState: (): Promise<{

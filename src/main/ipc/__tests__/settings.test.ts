@@ -29,6 +29,7 @@ describe('registerSettingsIpc', () => {
   const runtimeState = { config: { kiosk: true } } as never
 
   beforeEach(async () => {
+    process.env.UPDATE_REPO = 'f-io/LIVI'
     vi.clearAllMocks()
   })
 

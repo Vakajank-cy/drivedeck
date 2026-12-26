@@ -13,7 +13,8 @@ vi.mock('@store/store', () => ({
     useLiviStoreMock(selector)
 }))
 
-vi.mock('@shared/utils/translateNavigation', () => ({
+vi.mock('@shared/utils/translateNavigation', async (importActual) => ({
+  ...(await importActual<typeof import('@shared/utils/translateNavigation')>()),
   translateNavigation: (...args: unknown[]) => translateNavigationMock(...args)
 }))
 

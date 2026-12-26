@@ -1,12 +1,55 @@
-import { render } from '@testing-library/react'
+import { useStatusStore } from '@store/store'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import '../../../../i18n'
 import { Home } from '../Home'
 
-describe('Home', () => {
-  test('renders an empty div', () => {
-    const { container } = render(<Home />)
+const phoneLink = {
+  state: vi.fn(async () => ({ state: 'off', host: '', reason: null })),
+  connect: vi.fn(async (ip: string) => ({ ok: ip === '192.168.1.25' })),
+  disconnect: vi.fn(async () => {}),
+  scan: vi.fn(async (): Promise<string | null> => null)
+}
+let emit: (m: unknown) => void = () => {}
 
-    expect(container.firstChild).toBeInTheDocument()
-    expect(container.firstChild?.nodeName).toBe('DIV')
-    expect(container.firstChild).toBeEmptyDOMElement()
+describe('Home', () => {
+  beforeEach(() => {
+    ;(window as any).projection = {
+      ipc: {
+        phoneLink,
+        onEvent: (cb: (e: unknown, m: unknown) => void) => {
+          emit = (m) => cb(null, m)
+          return () => {}
+        }
+      }
+    }
+  })
+  afterEach(() => act(() => useStatusStore.setState({ isStreaming: false })))
+
+  test('finds the phone, and explains when none is found', async () => {
+    render(<Home />)
+    fireEvent.click(screen.getByText('Find phone'))
+    await screen.findByText(/No phone found/)
+    phoneLink.scan.mockResolvedValueOnce('192.168.1.25')
+    fireEvent.click(screen.getByText('Find phone'))
+    await waitFor(() => expect(phoneLink.connect).toHaveBeenCalledWith('192.168.1.25'))
+  })
+
+  test('shows why the phone does not answer and lets the user disconnect', async () => {
+    render(<Home />)
+    act(() =>
+      emit({
+        type: 'phoneLink',
+        payload: { state: 'searching', host: '192.168.1.25', reason: 'refused' }
+      })
+    )
+    expect(await screen.findByText(/Do step 3/)).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Disconnect'))
+    expect(phoneLink.disconnect).toHaveBeenCalled()
+  })
+
+  test('covers nothing while video is streaming', () => {
+    act(() => useStatusStore.setState({ isStreaming: true }))
+    const { container } = render(<Home />)
+    expect(container).toBeEmptyDOMElement()
   })
 })

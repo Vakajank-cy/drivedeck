@@ -109,7 +109,7 @@
     "microphone": "Microphone",
     "phoneCalls": "Phone Calls",
     "systemSounds": "System Sounds",
-    "micCar": "LIVI",
+    "micCar": "Computer mic",
     "micDongle": "Dongle mic",
     "micPhone": "Phone mic",
     "audioBufferSize": "Audio Buffer Size",
@@ -212,7 +212,12 @@
     "devToolsLogNoCandidates": "No URL candidates were returned by main process.",
     "devToolsLogOpeningCount": "Opening {{count}} URL candidates in browser…",
     "devToolsLogOpenFailed": "Open failed for {{url}}: {{error}}",
-    "devToolsLogOpenDone": "Browser open requests sent: {{opened}}/{{total}}"
+    "devToolsLogOpenDone": "Browser open requests sent: {{opened}}/{{total}}",
+    "lithuanian": "Lithuanian",
+    "russian": "Russian",
+    "uiColors": "UI Colors",
+    "contrastGamma": "Contrast / Gamma",
+    "color": "Color"
   },
   "softwareUpdate": {
     "couldNotCheckLatestRelease": "Could not check latest release.",
@@ -227,5 +232,34 @@
     "abort": "Abort",
     "installNow": "Install now",
     "close": "Close"
+  },
+  "start": {
+    "title": "Connect your phone",
+    "subtitle": "This computer will act as a car screen.",
+    "android": "Android phone",
+    "androidVia": "Android Auto over Wi-Fi, no adapter",
+    "step1": "Put the phone and this computer on the same Wi-Fi.",
+    "step2": "On the phone: Settings, then Android Auto. Tap the version number 10 times.",
+    "step3": "In the ⋮ menu, choose \"Start head unit server\".",
+    "step4": "Press \"Find phone\" here.",
+    "find": "Find phone",
+    "finding": "Searching…",
+    "ip": "Phone IP address",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "stSearching": "Looking for {{host}}…",
+    "stRefused": "{{host}} answers, but the server on the phone is off. Do step 3.",
+    "stUnreachable": "No answer from {{host}}. Check the Wi-Fi and unlock the phone.",
+    "stConnected": "Phone found. Starting Android Auto…",
+    "notFound": "No phone found. Check steps 1 to 3 or type the phone IP address.",
+    "badIp": "Type a home network address, for example 192.168.1.25.",
+    "iphone": "iPhone",
+    "iphoneVia": "CarPlay through a USB adapter",
+    "iphoneNeed": "An iPhone only connects to hardware with an Apple chip, so you need a Carlinkit CPC200-CCPA adapter.",
+    "adapterOff": "Adapter not connected",
+    "adapterOn": "Adapter connected",
+    "adapterNext": "On the iPhone, open Settings, then Bluetooth, and choose \"{{name}}\".",
+    "adapterHint": "If the adapter is plugged in but not seen, install the WinUSB driver for it with Zadig.",
+    "close": "Close DriveDeck"
   }
 }

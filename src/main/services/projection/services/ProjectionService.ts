@@ -6,11 +6,12 @@ import { ICON_120_B64, ICON_180_B64, ICON_256_B64 } from '@shared/assets/carIcon
 import type { Config, DevListEntry } from '@shared/types'
 import { PhoneWorkMode } from '@shared/types'
 import { isInputCommand } from '@shared/types/InputCommand'
-import type { ClusterScreen, NavLocale } from '@shared/utils'
+import type { ClusterScreen } from '@shared/utils'
 import {
   aaContentArea,
   clusterTargetScreens,
   isClusterDisplayed,
+  navLocaleFromLanguage,
   translateNavigation
 } from '@shared/utils'
 import { app, WebContents, webContents } from 'electron'
@@ -27,6 +28,12 @@ import { GstVideo, type GstVideoCodec, probeGstCodecs } from '../../video/GstVid
 import { AaBtSockClient } from '../driver/aa/AaBtSockClient'
 import { AaBluetoothSupervisor } from '../driver/aa/aaBluetoothSupervisor'
 import { AaDriver } from '../driver/aa/aaDriver'
+import {
+  findPhone,
+  isLocalPhoneAddress,
+  type PhoneLinkSnapshot,
+  PhoneNetLink
+} from '../driver/aa/PhoneNetLink'
 import { runRendererAoapHandshake } from '../driver/aa/stack/aoap/rendererHandshake'
 import type { IPhoneDriver } from '../driver/IPhoneDriver'
 import { ProjectionDriverManager } from '../drivers/ProjectionDriverManager'
@@ -180,6 +187,7 @@ export class ProjectionService {
 
   private aaBtSupervisor: AaBluetoothSupervisor | null = null
   private wirelessPhoneInRange = false
+  private readonly phoneLink = new PhoneNetLink()
   private btInitialQueryDone = false
   private isSwitching = false
   private sessionActiveSent: boolean | null = null
@@ -271,6 +279,8 @@ export class ProjectionService {
       this.emitTransportState()
     }
 
+    this.syncPhoneLink()
+
     const outChanged = next.audioOutputDevice !== prev?.audioOutputDevice
     const inChanged = next.audioInputDevice !== prev?.audioInputDevice
     if (outChanged || inChanged) {
@@ -278,6 +288,52 @@ export class ProjectionService {
       if (outChanged) this.systemSound.onDeviceChanged()
       this.connectConfiguredAudioDevices().catch(() => {})
     }
+  }
+
+  // ── Phone over the local network ─────────────────────────────────────────
+
+  private wirePhoneLink(): void {
+    this.phoneLink.on('ready', () => {
+      // An adapter that is plugged in but has no phone yet must not block this phone
+      const idleDongle =
+        this.started && !this.drivers.getAa() && this.lastPluggedPhoneType === undefined
+      if (!idleDongle) {
+        this.setWirelessPhoneInRange(true)
+        return
+      }
+      this.stop()
+        .catch((e) => console.warn('[ProjectionService] idle dongle stop threw', e))
+        .finally(() =>
+          this.setWirelessPhoneInRange(this.phoneLink.snapshot().state === 'connected')
+        )
+    })
+    this.phoneLink.on('lost', () => this.setWirelessPhoneInRange(false))
+    this.phoneLink.on('change', () => {
+      this.emitProjectionEvent({ type: 'phoneLink', payload: this.phoneLink.snapshot() })
+    })
+  }
+
+  private syncPhoneLink(): void {
+    this.phoneLink.setTarget(this.config.phoneLinkEnabled ? this.config.phoneIp : '')
+  }
+
+  public getPhoneLink(): PhoneLinkSnapshot {
+    return this.phoneLink.snapshot()
+  }
+
+  public connectPhoneLink(host: string): { ok: boolean } {
+    const phoneIp = typeof host === 'string' ? host.trim() : ''
+    if (!isLocalPhoneAddress(phoneIp)) return { ok: false }
+    configEvents.emit('requestSave', { phoneIp, phoneLinkEnabled: true })
+    return { ok: true }
+  }
+
+  public disconnectPhoneLink(): void {
+    configEvents.emit('requestSave', { phoneLinkEnabled: false })
+  }
+
+  public scanForPhone(): Promise<string | null> {
+    return findPhone()
   }
 
   private syncAaBtSupervisor(): void {
@@ -675,14 +731,7 @@ export class ProjectionService {
         const file = path.join(app.getPath('userData'), 'navigationData.json')
         const existing = readNavigationFile(file)
 
-        const locale: NavLocale =
-          this.config.language === 'de'
-            ? 'de'
-            : this.config.language === 'ua' ||
-                this.config.language === 'uk' ||
-                this.config.language === 'uk-UA'
-              ? 'ua'
-              : 'en'
+        const locale = navLocaleFromLanguage(this.config.language)
 
         const normalized = normalizeNavigationPayload(existing.payload, navMsg)
         const translated = translateNavigation(normalized.navi, locale)
@@ -918,6 +967,7 @@ export class ProjectionService {
 
   public beginShutdown(): void {
     this.shuttingDown = true
+    this.phoneLink.setTarget('')
     this.unsubscribeConfigEvents()
     this.systemSound.dispose()
     this.audioMonitor?.stop()
@@ -930,6 +980,7 @@ export class ProjectionService {
   }
 
   constructor() {
+    this.wirePhoneLink()
     this.drivers = new ProjectionDriverManager({
       handlers: {
         onMessage: (msg) => this.onDriverMessage(msg as Message),
@@ -960,7 +1011,9 @@ export class ProjectionService {
     this.arbiter = new TransportArbiter({
       getPreference: () => this.getConnectionPreference(),
       isWirelessEnabled: () =>
-        this.config.wirelessAaEnabled === true && process.platform === 'linux',
+        this.phoneLink.isEnabled() ||
+        (this.config.wirelessAaEnabled === true && process.platform === 'linux'),
+      isNetworkLinkEnabled: () => this.phoneLink.isEnabled(),
       isWirelessPhoneInRange: () => this.wirelessPhoneInRange,
       getActiveTransport: () => this.getActiveTransport(),
       isDongleSessionActive: () => this.started && !this.drivers.getAa(),
@@ -1000,6 +1053,10 @@ export class ProjectionService {
       setVideoVisible: (v) => this.setVideoVisible(v),
       pickPreferredTransport: () => this.pickPreferredTransport(),
       switchTransport: () => this.switchTransport(),
+      getPhoneLink: () => this.getPhoneLink(),
+      connectPhoneLink: (host) => this.connectPhoneLink(host),
+      disconnectPhoneLink: () => this.disconnectPhoneLink(),
+      scanForPhone: () => this.scanForPhone(),
       getTransportState: () => this.getTransportState(),
       applyCodecCapabilities: (caps) => this.applyCodecCapabilities(caps),
       send: (msg) => this.driver.send(msg),
@@ -1771,6 +1828,17 @@ export class ProjectionService {
             this.started = false
             this.scheduleStartRetry()
             return
+          }
+
+          if (!wiredDevice && this.phoneLink.isEnabled()) {
+            const socket = this.phoneLink.take()
+            if (!socket) {
+              // Phone went away between arbitration and bring-up, the link redials by itself
+              this.started = false
+              this.drivers.releaseAa()
+              return
+            }
+            aaDriver.setNetworkSocket(socket)
           }
 
           aaDriver.setWiredDevice(wiredDevice)

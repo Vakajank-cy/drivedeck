@@ -99,6 +99,7 @@ export class AaDriver extends EventEmitter implements IPhoneDriver {
   private _wiredDevice: Device | null = null
   private _wiredBridge: UsbAoapBridge | null = null
   private _wiredClientSocket: net.Socket | null = null
+  private _networkSocket: net.Socket | null = null
   private readonly _onWillReenumerate: ((durationMs: number) => void) | undefined
   private readonly _rendererAoapHandshake:
     | ((vendorId: number, productId: number) => Promise<void>)
@@ -137,6 +138,11 @@ export class AaDriver extends EventEmitter implements IPhoneDriver {
 
   setWiredDevice(device: Device | null): void {
     this._wiredDevice = device
+  }
+
+  /** Already-connected socket to the phone's own head unit server (see PhoneNetLink). */
+  setNetworkSocket(socket: net.Socket | null): void {
+    this._networkSocket = socket
   }
 
   isWiredMode(): boolean {
@@ -184,6 +190,14 @@ export class AaDriver extends EventEmitter implements IPhoneDriver {
       return true
     }
 
+    if (this._networkSocket) {
+      const socket = this._networkSocket
+      this._networkSocket = null
+      aa.attachSocket(socket)
+      console.log('[aaDriver] AA session over network link')
+      return true
+    }
+
     aa.start()
     console.log('[aaDriver] AA stack listening on TCP 5277')
     return true
@@ -207,7 +221,7 @@ export class AaDriver extends EventEmitter implements IPhoneDriver {
     const clusterTierH = clusterFit.height
     const resolvedClusterDpi =
       cfg.clusterDpi > 0 ? cfg.clusterDpi : computeAndroidAutoDpi(clusterTierW, clusterTierH)
-    const name = cfg.carName?.trim() ? cfg.carName : 'LIVI'
+    const name = cfg.carName?.trim() ? cfg.carName : 'DriveDeck'
     const aaCfg: AAStackConfig = {
       huName: name,
       videoWidth: tierW,

@@ -1,5 +1,6 @@
 import type { Config } from '@shared/types'
 import { DEFAULT_CONFIG } from '@shared/types'
+import { app } from 'electron'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { CONFIG_PATH } from './paths'
 import { validate } from './validateConfig'
@@ -13,6 +14,11 @@ export function loadConfig(): Config {
     } catch (e) {
       console.warn('[config] Failed to parse config.json, using defaults:', e)
     }
+  }
+
+  if (!fileConfig.language) {
+    const os = (app.getPreferredSystemLanguages?.()[0] ?? '').slice(0, 2).toLowerCase()
+    fileConfig = { ...fileConfig, language: os === 'lt' || os === 'ru' ? os : 'en' }
   }
 
   const merged = validate(fileConfig, DEFAULT_CONFIG)
