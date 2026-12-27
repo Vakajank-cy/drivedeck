@@ -1,6 +1,6 @@
 {
   "name": "DriveDeck",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "CarPlay and Android Auto on a Windows PC. Based on LIVI by Lasse Heitgres",
   "desktopName": "lt.vakaris.drivedeck.desktop",
   "main": "./out/main/main.js",
@@ -9,7 +9,7 @@
     "Anton Ashyn",
     "Lasse Heitgres"
   ],
-  "homepage": "https://github.com/f-io/LIVI",
+  "homepage": "https://github.com/Vakajank-cy/drivedeck",
   "license": "GPL-3.0-or-later",
   "packageManager": "pnpm@11.9.0",
   "scripts": {

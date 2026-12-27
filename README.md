@@ -1,8 +1,12 @@
+<img src="docs/images/livi.png" width="96" alt="">
+
 # DriveDeck
 
 DriveDeck turns a Windows PC into a car screen. Connect a phone and the PC shows Android Auto or Apple CarPlay, with touch, mouse and sound.
 
 The interface is available in English, Lithuanian and Russian.
+
+![The start screen: connect a phone by USB or Wi-Fi](docs/images/start.png)
 
 ## What you need
 
@@ -19,7 +23,7 @@ You also need 64-bit Windows 10 or 11.
 
 ## Install
 
-1. Download `DriveDeck-1.0.2-windows-x64.exe` from Releases and run it.
+1. Download `DriveDeck-Setup-1.1.0.exe` from [Releases](https://github.com/Vakajank-cy/drivedeck/releases/latest) and run it. It needs no administrator rights, replaces an earlier DriveDeck and keeps your settings.
 2. The installer is not code-signed yet, so Windows SmartScreen may warn you. Choose **More info**, then **Run anyway**, only if you got the file from this repository.
 
 ## Connect an Android phone by USB
@@ -52,7 +56,13 @@ If the phone is found but nothing starts, unlock it and accept any prompts. Then
 
 ## Status
 
-Version 1.0.2 is a test release. The Android Auto handshake is tested automatically against a simulated phone (`scripts/tools/fake-phone.cjs`).
+DriveDeck is made for trying Android Auto and CarPlay at home, not for use while driving.
+
+| What | Tested |
+|---|---|
+| Android Auto over Wi-Fi | On a real Android phone |
+| Android Auto over USB | Only with a simulated phone (`scripts/tools/fake-phone.cjs`) |
+| CarPlay with the Carlinkit adapter | Not tested yet in DriveDeck |
 
 ## Build
 
@@ -62,6 +72,14 @@ pnpm run build:win
 ```
 
 Building on Windows needs the GStreamer MSVC development files. See `scripts/gstreamer/package-windows.ps1` and the original [LIVI documentation](docs/UPSTREAM-README.md).
+
+### The installer
+
+The installer is made with [Nova Setup](https://github.com/Vakajank-cy/nova-setup). DriveDeck has its own window for it in [`installer/ui.html`](installer/ui.html). After `build:win`, run:
+
+```
+bash installer/build.sh path/to/nova-setup
+```
 
 ## License
 

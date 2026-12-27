@@ -8,6 +8,8 @@ Changed on 2026-12-27:
 - Android Auto over the local network, without a USB driver or adapter
 - Android Auto over USB debugging, with the Tango ADB library
   (https://github.com/yume-chan/ya-webadb, MIT license)
+- New installer window, made with Nova Setup
+  (https://github.com/Vakajank-cy/nova-setup, MIT license)
 - New start screen, name, icon and colours
 - Lithuanian and Russian translations
 - Update check against the upstream project removed
