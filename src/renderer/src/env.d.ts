@@ -176,7 +176,15 @@ declare global {
           state(): Promise<{
             state: 'off' | 'searching' | 'connected'
             host: string
-            reason: 'refused' | 'unreachable' | 'stalled' | 'noUsb' | 'usbAuth' | 'usbBusy' | null
+            reason:
+              | 'refused'
+              | 'unreachable'
+              | 'stalled'
+              | 'setup'
+              | 'noUsb'
+              | 'usbAuth'
+              | 'usbBusy'
+              | null
           }>
           connect(ip: string): Promise<{ ok: boolean }>
           disconnect(): Promise<void>

@@ -275,6 +275,7 @@
     "usbRefused": "The phone is connected, but its server is off. Do step 3.",
     "noUsb": "No phone seen on USB. Turn on \"USB debugging\" and use a cable that carries data.",
     "usbAuth": "Unlock the phone and allow USB debugging. Tick \"Always allow\".",
-    "usbBusy": "Another program is using the phone. Close Android Studio, scrcpy or any other adb program, then plug the cable in again."
+    "usbBusy": "Another program is using the phone. Close Android Studio, scrcpy or any other adb program, then plug the cable in again.",
+    "stSetup": "The phone accepted this computer as a car. Unlock the phone, open the Android Auto screen or notification, and accept everything it asks."
   }
 }

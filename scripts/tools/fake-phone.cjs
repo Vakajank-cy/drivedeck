@@ -34,9 +34,11 @@ const msg = (id, payload = Buffer.alloc(0)) => {
 }
 
 /** onEvent(name, data): 'version' | 'secure' | 'auth' | 'services' | 'closed' */
-function startFakePhone(port, onEvent = () => {}) {
+function startFakePhone(port, onEvent = () => {}, { hangUps = 0, project = false } = {}) {
   const creds = makeCert()
+  let left = hangUps // sessions the phone ends right after learning about the car
   const server = net.createServer((sock) => {
+    let channel = 0
     let buf = Buffer.alloc(0)
     let secure = false
     let answered = false
@@ -44,7 +46,7 @@ function startFakePhone(port, onEvent = () => {}) {
     const wire = new Duplex({
       read() {},
       write(chunk, _enc, cb) {
-        sock.write(secure ? frame(0, 0x0b, chunk) : frame(0, 0x03, msg(3, chunk)))
+        sock.write(secure ? frame(channel, 0x0b, chunk) : frame(0, 0x03, msg(3, chunk)))
         cb()
       }
     })
@@ -57,6 +59,14 @@ function startFakePhone(port, onEvent = () => {}) {
       if (!answered && all.readUInt16BE(0) === 6) {
         answered = true
         setTimeout(() => onEvent('services', Buffer.concat(parts).subarray(2)), 100)
+        if (left-- > 0) setTimeout(() => sock.end(), 400)
+        else if (project)
+          setTimeout(() => {
+            channel = 3 // main screen: open the channel, then ask for H.264
+            t.write(msg(7, Buffer.from([0x08, 0x00, 0x10, 0x03])), () =>
+              t.write(msg(0x8000, Buffer.from([0x08, 0x03])))
+            )
+          }, 400)
       }
     })
     sock.on('data', (d) => {

@@ -21,6 +21,7 @@ export type AaConfigSeed = {
 export type DriverManagerDeps = {
   handlers: DriverEventHandlers
   onAaConnected: () => void
+  onAaPhoneSetup: () => void
   onAaDisconnected: () => void
   onAaCreated?: () => void
   onAaReleased?: () => void
@@ -69,6 +70,7 @@ export class ProjectionDriverManager {
 
     this.detachListeners(this.dongle)
     this.attachListeners(aa)
+    aa.on('phone-setup', this.deps.onAaPhoneSetup)
     aa.on('connected', this.deps.onAaConnected)
     aa.on('disconnected', this.deps.onAaDisconnected)
 
@@ -81,6 +83,7 @@ export class ProjectionDriverManager {
     const aa = this.aa
     this.deps.onAaReleased?.()
 
+    aa.off('phone-setup', this.deps.onAaPhoneSetup)
     aa.off('connected', this.deps.onAaConnected)
     aa.off('disconnected', this.deps.onAaDisconnected)
     this.detachListeners(aa)

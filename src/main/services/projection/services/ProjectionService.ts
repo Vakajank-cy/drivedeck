@@ -190,6 +190,7 @@ export class ProjectionService {
 
   private aaBtSupervisor: AaBluetoothSupervisor | null = null
   private wirelessPhoneInRange = false
+  private networkSession = false
   private readonly usbLink = new UsbAdbLink(usb, path.join(app.getPath('userData'), 'usb-key'))
   private readonly phoneLink = new PhoneNetLink(PHONE_SERVER_PORT, (onApproval) =>
     this.usbLink.dial(onApproval)
@@ -197,6 +198,8 @@ export class ProjectionService {
   private btInitialQueryDone = false
   private isSwitching = false
   private sessionActiveSent: boolean | null = null
+
+  private readonly onAaPhoneSetup = (): void => this.phoneLink.markSetup()
 
   private readonly onAaConnected = (): void => {
     this.phoneLink.markRunning()
@@ -314,7 +317,22 @@ export class ProjectionService {
           this.setWirelessPhoneInRange(this.phoneLink.snapshot().state === 'connected')
         )
     })
-    this.phoneLink.on('lost', () => this.setWirelessPhoneInRange(false))
+    this.phoneLink.on('lost', () => {
+      this.setWirelessPhoneInRange(false)
+      if (!this.networkSession) return
+      // The phone may hang up before Android Auto was ever running, which no other event reports.
+      // Without a teardown here the next connection would be opened but never used.
+      this.networkSession = false
+      if (!this.started || this.shuttingDown) return
+      console.log('[ProjectionService] network phone gone, ending its session')
+      this.stop()
+        .catch((e) => console.warn('[ProjectionService] network session stop threw', e))
+        .finally(() => {
+          if (this.phoneLink.snapshot().state !== 'connected') return
+          this.setWirelessPhoneInRange(true)
+          this.autoStartIfNeeded().catch(console.error)
+        })
+    })
     this.phoneLink.on('change', () => {
       this.emitProjectionEvent({ type: 'phoneLink', payload: this.phoneLink.snapshot() })
     })
@@ -1003,6 +1021,7 @@ export class ProjectionService {
         onClusterVideoCodec: (c) => this.onDriverClusterVideoCodec(c)
       },
       onAaConnected: () => this.onAaConnected(),
+      onAaPhoneSetup: this.onAaPhoneSetup,
       onAaDisconnected: () => this.onAaDisconnected(),
       onAaCreated: () => {},
       onAaReleased: () => {},
@@ -1852,6 +1871,7 @@ export class ProjectionService {
               return
             }
             aaDriver.setNetworkSocket(socket)
+            this.networkSession = true
           }
 
           aaDriver.setWiredDevice(wiredDevice)

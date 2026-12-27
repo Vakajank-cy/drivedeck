@@ -19,7 +19,7 @@ You also need 64-bit Windows 10 or 11.
 
 ## Install
 
-1. Download `DriveDeck-1.0.1-windows-x64.exe` from Releases and run it.
+1. Download `DriveDeck-1.0.2-windows-x64.exe` from Releases and run it.
 2. The installer is not code-signed yet, so Windows SmartScreen may warn you. Choose **More info**, then **Run anyway**, only if you got the file from this repository.
 
 ## Connect an Android phone by USB
@@ -52,7 +52,7 @@ If the phone is found but nothing starts, unlock it and accept any prompts. Then
 
 ## Status
 
-Version 1.0.1 is a test release. The Android Auto handshake is tested automatically against a simulated phone (`scripts/tools/fake-phone.cjs`).
+Version 1.0.2 is a test release. The Android Auto handshake is tested automatically against a simulated phone (`scripts/tools/fake-phone.cjs`).
 
 ## Build
 

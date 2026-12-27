@@ -275,6 +275,7 @@
     "usbRefused": "Telefonas prijungtas, bet jo serveris išjungtas. Atlik 3 žingsnį.",
     "noUsb": "USB laidu telefono nematau. Įjunk „USB derinimas“ ir naudok duomenis perduodantį laidą.",
     "usbAuth": "Atrakink telefoną ir leisk USB derinimą. Pažymėk „Visada leisti“.",
-    "usbBusy": "Telefoną jau naudoja kita programa. Uždaryk „Android Studio“, „scrcpy“ ar kitą „adb“ programą ir iš naujo įkišk laidą."
+    "usbBusy": "Telefoną jau naudoja kita programa. Uždaryk „Android Studio“, „scrcpy“ ar kitą „adb“ programą ir iš naujo įkišk laidą.",
+    "stSetup": "Telefonas priėmė kompiuterį kaip automobilį. Atrakink telefoną, atidaryk „Android Auto“ langą arba pranešimą ir patvirtink viską, ko prašo."
   }
 }

@@ -252,7 +252,9 @@ export class AaDriver extends EventEmitter implements IPhoneDriver {
       vp9Supported: this._vp9Supported,
       av1Supported: this._av1Supported,
       initialNightMode: this._initialNightMode,
-      clusterEnabled: isClusterDisplayed(cfg),
+      patientSetup: this._networkSocket !== null,
+      // One plain screen is what every phone accepts, so a network phone gets just that
+      clusterEnabled: this._networkSocket === null && isClusterDisplayed(cfg),
       clusterWidth: cfg.clusterWidth,
       clusterHeight: cfg.clusterHeight,
       clusterTierWidth: clusterTierW,

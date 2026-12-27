@@ -89,6 +89,7 @@ export function StartScreen() {
     if (problem) return problem
     if (!linked) return ''
     if (link.reason === 'stalled') return 'stStalled'
+    if (link.reason === 'setup') return 'stSetup'
     if (link.state === 'connected') return 'stConnected'
     if (link.reason === 'noUsb' || link.reason === 'usbAuth' || link.reason === 'usbBusy')
       return link.reason

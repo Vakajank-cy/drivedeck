@@ -155,10 +155,9 @@ describe('buildServiceDiscoveryResponse', () => {
     expect(channelById(capture.fields!, CH.MIC_INPUT)).toBeDefined()
   })
 
-  test('always advertises bluetooth, navigation, media-info, phone-status channels', () => {
+  test('always advertises navigation, media-info, phone-status channels', () => {
     const { proto, capture } = stubProto()
     buildServiceDiscoveryResponse(baseConfig(), proto)
-    expect(channelById(capture.fields!, CH.BLUETOOTH)).toBeDefined()
     expect(channelById(capture.fields!, CH.NAVIGATION)).toBeDefined()
     expect(channelById(capture.fields!, CH.MEDIA_INFO)).toBeDefined()
     expect(channelById(capture.fields!, CH.PHONE_STATUS)).toBeDefined()
@@ -256,11 +255,13 @@ describe('buildServiceDiscoveryResponse', () => {
     })
   })
 
-  test('btMacAddress defaults to zero MAC', () => {
+  test('offers bluetooth only with a real address', () => {
     const { proto, capture } = stubProto()
     buildServiceDiscoveryResponse(baseConfig(), proto)
+    expect(channelById(capture.fields!, CH.BLUETOOTH)).toBeUndefined()
+    buildServiceDiscoveryResponse(baseConfig({ btMacAddress: 'AA:BB:CC:DD:EE:FF' }), proto)
     const bt = channelById(capture.fields!, CH.BLUETOOTH)!
-    expect((bt.bluetoothService as { carAddress: string }).carAddress).toBe('00:00:00:00:00:00')
+    expect((bt.bluetoothService as { carAddress: string }).carAddress).toBe('AA:BB:CC:DD:EE:FF')
   })
 
   test.each([

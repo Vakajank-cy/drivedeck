@@ -71,6 +71,7 @@ function buildDeps(over: Partial<DriverManagerDeps> = {}): {
   const deps: DriverManagerDeps = {
     handlers,
     onAaConnected,
+    onAaPhoneSetup: vi.fn(),
     onAaDisconnected,
     onAaCreated,
     onAaReleased,

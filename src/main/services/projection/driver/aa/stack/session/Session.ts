@@ -135,6 +135,9 @@ export interface SessionConfig {
   clusterSafeAreaLeft?: number
   clusterSafeAreaRight?: number
   disableAudioOutput?: boolean
+  // Phone reached over the network or USB debugging: the user may still be answering the first-run
+  // questions on the phone, so only a dead connection ends the wait
+  patientSetup?: boolean
 }
 
 export type VideoCodec = 'h264' | 'h265' | 'vp9' | 'av1'
@@ -688,6 +691,7 @@ export class Session extends EventEmitter {
     // Pre-RUNNING watchdog
     setTimeout(() => {
       if (this._state >= State.RUNNING || this._state === State.CLOSED) return
+      if (this._cfg.patientSetup && this._state === State.CHANNEL_SETUP) return
       console.warn(
         `[Session] pre-RUNNING watchdog fired: stuck in state ${this._state} after 5s — aborting to trigger USB recovery`
       )
@@ -1066,6 +1070,7 @@ export class Session extends EventEmitter {
     // Phone sends CHANNEL_OPEN_REQUEST on each service channel; we respond on
     // the same channel. HU never initiates channel open.
     this._transition(State.CHANNEL_SETUP)
+    this.emit('phone-setup')
     if (DEBUG) {
       console.log(
         '[Session] Channel setup — waiting for phone CHANNEL_OPEN_REQUEST on each service channel'

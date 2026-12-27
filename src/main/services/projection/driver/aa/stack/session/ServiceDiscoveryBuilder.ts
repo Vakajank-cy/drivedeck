@@ -325,13 +325,16 @@ export function buildServiceDiscoveryResponse(
   })
 
   // ── Bluetooth (ch=10) ──
-  channels.push({
-    id: CH.BLUETOOTH,
-    bluetoothService: {
-      carAddress: cfg.btMacAddress ?? '00:00:00:00:00:00',
-      supportedPairingMethods: [BT_PAIRING_METHOD.PIN, BT_PAIRING_METHOD.NUMERIC_COMPARISON]
-    }
-  })
+  // Only with a real address: the phone tries to pair with whatever is offered here
+  if (cfg.btMacAddress) {
+    channels.push({
+      id: CH.BLUETOOTH,
+      bluetoothService: {
+        carAddress: cfg.btMacAddress,
+        supportedPairingMethods: [BT_PAIRING_METHOD.PIN, BT_PAIRING_METHOD.NUMERIC_COMPARISON]
+      }
+    })
+  }
 
   // ── Navigation Status (ch=12) ──
   channels.push({

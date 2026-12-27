@@ -114,6 +114,7 @@ export class AAStack extends EventEmitter {
     session.on('nav-distance', (d: NavigationDistanceUpdate) => this.emit('nav-distance', d))
     session.on('nav-state', (s: NavigationStateUpdate) => this.emit('nav-state', s))
     session.on('nav-position', (p: NavigationPositionUpdate) => this.emit('nav-position', p))
+    session.on('phone-setup', () => this.emit('phone-setup'))
     session.on('connected', () => this.emit('connected'))
     session.on('disconnected', (reason?: string) => this.emit('disconnected', reason))
     session.on('error', (err: Error) => this.emit('error', err))

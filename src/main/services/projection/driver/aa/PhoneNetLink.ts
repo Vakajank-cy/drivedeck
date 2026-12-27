@@ -25,6 +25,7 @@ export type PhoneLinkReason =
   | 'refused'
   | 'unreachable'
   | 'stalled'
+  | 'setup'
   | 'noUsb'
   | 'usbAuth'
   | 'usbBusy'
@@ -175,6 +176,13 @@ export class PhoneNetLink extends EventEmitter {
     return o.socket
   }
 
+  /** The phone accepted this computer as a car and is now asking the user, or loading. */
+  markSetup(): void {
+    if (!this.socket || this.running) return
+    this.clearStall()
+    this.setReason('setup')
+  }
+
   /** Android Auto is up, so the connection is proven good. */
   markRunning(): void {
     if (!this.socket) return
@@ -245,7 +253,7 @@ export class PhoneNetLink extends EventEmitter {
     this.taken = false
     this.running = false
     // A stalled phone keeps its hint until a session really starts
-    if (this.reason !== 'stalled') this.reason = null
+    if (this.reason !== 'stalled' && this.reason !== 'setup') this.reason = null
     this.clearStall()
     this.stallTimer = setTimeout(() => this.setReason('stalled'), STALL_MS)
     sock.on('error', (e) => console.log(`[PhoneNetLink] socket error: ${e.message}`))
